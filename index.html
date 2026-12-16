@@ -954,7 +954,7 @@ function ordenar(bancas){
 function simular(days, studyIdx, finalStart, ordem, fator, revs, cap){
   days.forEach(d=>{ d.items=[]; d.used=0; });
   const fila=[]; // revisões pendentes {due, topic, n, min}
-  let ti=0, resto=ordem.length? ordem[0].h*60*fator : 0, parte=1, revCount=0, qTotal=0;
+  let ti=0, resto=ordem.length? ordem[0].h*60*fator : 0, parte=1, revCount=0, qTotal=0, partes=[];
   const N = days.length, concluidos=[];
   for(let k=0;k<studyIdx.length;k++){
     const ci = studyIdx[k], d = days[ci], isFinal = k>=finalStart;
@@ -978,10 +978,13 @@ function simular(days, studyIdx, finalStart, ordem, fator, revs, cap){
         const t=ordem[ti], m=Math.min(resto, cap-d.used);
         const fim = m>=resto-0.5;
         d.items.push({id:`n${t.id}-${parte}`, tipo:"novo", topic:t, min:m, parte: (!fim||parte>1) ? parte : 0});
+        partes.push(d.k+"|"+`n${t.id}-${parte}`);
         d.used+=m; resto-=m;
         if(fim){
           concluidos.push(t);
-          revs.forEach((iv,n)=>{
+          // revisões só entram depois que o aluno marca o tema (todas as partes) como estudado
+          const estudado = partes.every(pk=>done[pk]); partes=[];
+          if(estudado) revs.forEach((iv,n)=>{
             const due=ci+iv;
             const q=metaQ(t);
             if(due<N) fila.push({due, topic:t, n:iv, q, min:minRev(q)});
@@ -1092,6 +1095,7 @@ function renderResumo(){
     const mapeado = TOPICS.reduce((a,t)=>a+t.sc.q,0), fora = mapeado-cob;
     msgs.push(`<strong>SCMBH:</strong> os temas do plano cobrem ${cob} das ${SCMBH_N} questões levantadas (${Math.round(cob/SCMBH_N*100)}%).${fora?` ${fora} ficaram em temas que não couberam.`:""} Outras ${SCMBH_N-mapeado} estão espalhadas em temas com 1 questão, fora do top 100.`);
   }
+  msgs.push(`As revisões de cada tema só aparecem depois que você marca o tema como estudado.`);
   const nf = plan.studyIdx.length-plan.finalStart;
   msgs.push(`Os últimos ${nf} dias de estudo são a reta final: só revisões e simulados, sem tema novo.`);
   n.innerHTML = msgs.join("<br>"); n.hidden=false;
@@ -1171,6 +1175,7 @@ $("viewCal").addEventListener("change",e=>{
   const k=e.target.dataset.k; if(!k) return;
   if(e.target.checked) done[k]=1; else delete done[k];
   store.set("r1.done",done);
+  if(k.includes("|n")){ const y=window.scrollY; atualizar(); window.scrollTo(0,y); return; } // tema novo: recalcula as revisões
   e.target.closest(".it").classList.toggle("done",e.target.checked);
   renderResumo();
 });
