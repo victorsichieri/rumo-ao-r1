@@ -154,6 +154,9 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .mc-novo{font-size:13px;line-height:1.35;padding:6px 8px;border-radius:8px;background:var(--surface-2);border-left:3px solid var(--done)}
 .mc-novo small{display:block;color:var(--muted);font-size:12px}
 .mc-des{font-size:12px;margin-top:2px}
+.mc-subs{margin:3px 0 2px;padding-left:16px;font-size:12px;line-height:1.35;color:var(--ink)}
+.mc-subs li{margin:1px 0}
+.mc-it.ok .mc-subs{color:var(--muted)}
 .sub-b.feito-b small{color:var(--alta)}
 .mc-vazio{font-size:12px;color:var(--muted)}
 .mc-atras{background:var(--surface);border:1px solid var(--alta);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
@@ -1448,10 +1451,11 @@ function renderCrono(all){
   }).join("");
 }
 function mcRev(G){
-  const subs = G.units[0].tema ? G.e.nome : `${G.units.length===G.T.units.length?"Todos os subtemas":`${G.units.length} de ${G.T.units.length} subtemas`} · ${G.e.nome}`;
+  const subs = G.e.nome;
+  const lista = G.units[0].tema ? "" : `<ul class="mc-subs">${G.units.map(u=>`<li>${u.nome}</li>`).join("")}</ul>`;
   const mov = G.due!==G.orig ? ` · remarcada de ${fmt(parse(G.orig))} (descanso)` : "";
   const atr = !G.feita && G.due<hojeK ? ` · prevista para ${fmt(parse(G.due))}` : "";
-  return `<label class="mc-it ${G.feita?"ok":""}"><input type="checkbox" data-rev="${G.gk}" ${G.feita?"checked":""}><span class="mc-t"><b>${rLab(G.iv)}</b> · ${G.t[0]}<small>${subs}${mov}${atr}</small></span></label>`;
+  return `<label class="mc-it ${G.feita?"ok":""}"><input type="checkbox" data-rev="${G.gk}" ${G.feita?"checked":""}><span class="mc-t"><b>${rLab(G.iv)}</b> · ${G.t[0]}${lista}<small>${subs}${mov}${atr}</small></span></label>`;
 }
 // formulário de registro
 function mcFillEsp(){ $("mcEsp").innerHTML = ESPECIALIDADES.map(e=>`<option value="${e.id}">${e.nome}</option>`).join(""); }
