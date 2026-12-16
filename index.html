@@ -312,6 +312,12 @@ select.full{width:100%;font:500 15px var(--f-body);color:var(--ink);background:v
 .method table{width:auto}
 .method td,.method th{padding:4px 12px 4px 0;border:0}
 @media (prefers-reduced-motion:no-preference){.load i{transition:width .3s}}
+/* Página inicial do Cronograma: só o painel de configuração, expandido (o plano ao lado fica oculto) */
+#modCron{grid-template-columns:minmax(0,1fr)}
+#modCron > main{display:none}
+#modCron .panel{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px;padding:26px 28px}
+#modCron .err{grid-column:1 / -1}
+@media (max-width:760px){#modCron .panel{grid-template-columns:minmax(0,1fr);padding:20px}}
 </style>
 
 <div class="wrap">
