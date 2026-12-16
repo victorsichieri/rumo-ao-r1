@@ -1616,7 +1616,8 @@ if(document.documentElement.classList.contains("auth-on")){
     "auth/missing-password":"Digite a senha.",
     "auth/too-many-requests":"Muitas tentativas. Espere alguns minutos e tente de novo.",
     "auth/network-request-failed":"Sem conexão com a internet. Confira e tente de novo.",
-    "permission-denied":"Login feito, mas o banco de dados recusou salvar. Confira as Regras do Firestore."
+    "permission-denied":"Login feito, mas o banco de dados recusou salvar. Confira as Regras do Firestore.",
+    "timeout":"A nuvem não respondeu a tempo. Confira a internet e se o banco de dados (Firestore) foi criado no Firebase."
   };
   const erro = e=> ERROS[e && e.code] || ("Não foi possível concluir: " + ((e && (e.code||e.message)) || "erro desconhecido") + ".");
 
@@ -1637,13 +1638,17 @@ if(document.documentElement.classList.contains("auth-on")){
     clearTimeout(timer); timer=null;
     chip("salvando");
     try{
-      await F.setDoc(F.doc(db,"usuarios",usuario.uid),{dados:foto(),mod:Number(LS.getItem("r1.__mod")||0),email:usuario.email||"",atualizado:F.serverTimestamp()});
+      await Promise.race([
+        F.setDoc(F.doc(db,"usuarios",usuario.uid),{dados:foto(),mod:Number(LS.getItem("r1.__mod")||0),email:usuario.email||"",atualizado:F.serverTimestamp()}),
+        new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error("A nuvem não respondeu"),{code:"timeout"})),10000))
+      ]);
       chip("ok"); return true;
     }catch(e){ console.error(e); chip("erro"); ultimoErro=e; return false; }
   }
-  const agendar = ()=>{ if(!usuario) return; clearTimeout(timer); timer=setTimeout(salvar,1500); chip("salvando"); };
+  let pronto=false; // só envia para a nuvem depois que os dados da conta foram carregados nesta tela
+  const agendar = ()=>{ if(!usuario || !pronto) return; clearTimeout(timer); timer=setTimeout(salvar,1500); chip("salvando"); };
   // r1.__mod marca quando este aparelho mudou algo (com a conta aberta), para a nuvem nunca sobrescrever uma mudança mais nova
-  const marcarMod = ()=>{ if(usuario) setOrig.call(LS,"r1.__mod",String(Date.now())); };
+  const marcarMod = ()=>{ if(usuario && pronto) setOrig.call(LS,"r1.__mod",String(Date.now())); };
   Storage.prototype.setItem=function(k,v){ const ant=this===LS?LS.getItem(k):null; setOrig.call(this,k,v); if(this===LS && ehDado(k) && ant!==String(v)){ marcarMod(); agendar(); } };
   Storage.prototype.removeItem=function(k){ const tinha=this===LS && LS.getItem(k)!==null; remOrig.call(this,k); if(tinha && ehDado(k)){ marcarMod(); agendar(); } };
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden" && timer) salvar(); });
@@ -1663,6 +1668,7 @@ if(document.documentElement.classList.contains("auth-on")){
     }
     await A.signOut(auth);
     aplicar({}); remOrig.call(LS,"r1.__uid"); remOrig.call(LS,"r1.__sem"); remOrig.call(LS,"r1.__mod");
+    sessionStorage.removeItem("r1sync");
     location.reload();
   }
 
@@ -1729,17 +1735,19 @@ if(document.documentElement.classList.contains("auth-on")){
             await salvar(); // este aparelho tem mudanças mais novas que não chegaram à nuvem: envia em vez de sobrescrever
           } else if(dono!==u.uid || canon(dados)!==canon(foto())){
             aplicar(dados); setOrig.call(LS,"r1.__uid",u.uid); setOrig.call(LS,"r1.__mod",String(modN)); remOrig.call(LS,"r1.__sem");
-            if(sessionStorage.getItem("r1sync")!==u.uid){ sessionStorage.setItem("r1sync",u.uid); location.reload(); return; }
+            // recarrega para a tela mostrar os dados da conta; a trava é pelo conteúdo, para nunca entrar em loop
+            const marca = u.uid+"|"+canon(dados).length+"|"+modN;
+            if(sessionStorage.getItem("r1sync")!==marca){ sessionStorage.setItem("r1sync",marca); location.reload(); return; }
           }
         } else {
           if(dono && dono!==u.uid){ aplicar({}); setOrig.call(LS,"r1.__uid",u.uid); await salvar(); location.reload(); return; }
           setOrig.call(LS,"r1.__uid",u.uid); remOrig.call(LS,"r1.__sem");
           await salvar(); // primeira entrada: leva o progresso deste aparelho para a conta
         }
-        msg(""); html.classList.add("auth-ok"); chip("ok");
+        pronto=true; msg(""); html.classList.add("auth-ok"); chip("ok");
       }catch(e){
         console.error(e);
-        msg(""); html.classList.add("auth-ok"); chip("erro");
+        msg(""); html.classList.add("auth-ok"); chip("erro"); pronto=false;
         alertaTopo(erro(e));
       }
     });
