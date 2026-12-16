@@ -153,6 +153,8 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .mc-t small{display:block;color:var(--muted);font-size:12px}
 .mc-novo{font-size:13px;line-height:1.35;padding:6px 8px;border-radius:8px;background:var(--surface-2);border-left:3px solid var(--done)}
 .mc-novo small{display:block;color:var(--muted);font-size:12px}
+.mc-des{font-size:12px;margin-top:2px}
+.sub-b.feito-b small{color:var(--alta)}
 .mc-vazio{font-size:12px;color:var(--muted)}
 .mc-atras{background:var(--surface);border:1px solid var(--alta);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 .mc-atras h3{margin:0;font:700 15px var(--f-body);color:var(--alta)}
@@ -1437,7 +1439,7 @@ function renderCrono(all){
     const k=key(d), rest=!espDias.includes(d.getDay());
     const revs=all.filter(G=>G.due===k && (G.feita || k>=hojeK)); // atrasadas ficam só no quadro de cima
     const novos=TEMAS.map(T=>({T,us:T.units.filter(u=>estudo[u.uk]===k)})).filter(x=>x.us.length);
-    const corpo = novos.map(({T,us})=>`<div class="mc-novo"><b>Estudou:</b> ${T.t[0]}<small>${T.units[0].tema?T.e.nome:`${us.length} de ${T.units.length} subtemas · ${T.e.nome}`}</small></div>`).join("")
+    const corpo = novos.map(({T,us})=>`<div class="mc-novo"><b>Estudou:</b> ${T.t[0]}<small>${T.units[0].tema?T.e.nome:`${us.length} de ${T.units.length} subtemas · ${T.e.nome}`}</small><button class="lnk mc-des" type="button" data-des="${T.tk}" data-dia="${k}">Desmarcar</button></div>`).join("")
       + revs.map(G=>mcRev(G)).join("");
     return `<div class="mc-day ${k===hojeK?"hoje":""} ${rest?"rest":""}">
       <div class="mc-dh"><b>${WD[d.getDay()]} ${fmt(d)}</b><small>${revs.length? `${revs.length} ${revs.length>1?"revisões":"revisão"}`:""}</small></div>
@@ -1461,30 +1463,44 @@ function mcFillTema(){
 function mcFillSubs(){
   const T=TEMAS.find(x=>x.tk===$("mcTema").value); if(!T) return;
   $("mcSubs").innerHTML = T.units.map(u=>{ const d=estudo[u.uk];
-    return `<button class="sub-b" data-mc="${u.uk}" aria-pressed="${!d}" ${d?`disabled title="Já estudado em ${fmt(parse(d))}"`:""}><span class="tx">${u.tema?"Tema inteiro":u.nome}</span>${d?`<small>já em ${fmt(parse(d))}</small>`:""}</button>`; }).join("");
+    return d
+      ? `<button class="sub-b feito-b" data-mc-des="${u.uk}" aria-pressed="true" title="Estudado em ${fmt(parse(d))}. Toque para desmarcar."><span class="tx">${u.tema?"Tema inteiro":u.nome}</span><small>já em ${fmt(parse(d))} · desmarcar</small></button>`
+      : `<button class="sub-b" data-mc="${u.uk}" aria-pressed="true"><span class="tx">${u.tema?"Tema inteiro":u.nome}</span></button>`; }).join("");
   $("mcMsg").textContent="";
 }
 $("mcEsp").onchange=mcFillTema;
 $("mcTema").onchange=mcFillSubs;
-$("mcSubs").addEventListener("click",ev=>{ const b=ev.target.closest("button[data-mc]"); if(!b||b.disabled) return; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")!=="true"); });
+$("mcSubs").addEventListener("click",ev=>{
+  const des=ev.target.closest("button[data-mc-des]");
+  if(des){ const u=UNIDADES.find(x=>x.uk===des.dataset.mcDes); desmarcarUnidade(des.dataset.mcDes); salvarEstudo(); renderEsp(); mcFillSubs(); $("mcMsg").textContent=`Desmarcado: ${u?(u.tema?u.T.t[0]:u.nome):"subtema"}.`; return; }
+  const b=ev.target.closest("button[data-mc]"); if(!b) return; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")!=="true"); });
 $("mcAdd").onclick=()=>{
   const T=TEMAS.find(x=>x.tk===$("mcTema").value); if(!T) return;
   const data = ($("mcData").value && $("mcData").value<=hojeK) ? $("mcData").value : hojeK;
-  const sel=[...$("mcSubs").querySelectorAll('button[data-mc][aria-pressed="true"]:not([disabled])')].map(b=>b.dataset.mc);
+  const sel=[...$("mcSubs").querySelectorAll('button[data-mc][aria-pressed="true"]')].map(b=>b.dataset.mc);
   if(!sel.length){ $("mcMsg").textContent="Escolha pelo menos um subtema ainda não estudado."; return; }
   sel.forEach(uk=>{ estudo[uk]=data; });
   salvarEstudo();
   const r1 = ajustar(key(addDays(parse(data),espRevs[0])));
   mcOff = Math.min(0, Math.floor(diasEntre(key(addDays(hoje,-((hoje.getDay()+6)%7))), data)/7));
   renderEsp(); mcFillSubs();
-  $("mcMsg").textContent = `${T.t[0]}: ${sel.length} ${sel.length>1?"itens adicionados":"item adicionado"}. R1 em ${fmtLong(r1)}.`;
+  mcUltimo = sel.slice();
+  $("mcMsg").innerHTML = `${escHtml(T.t[0])}: ${sel.length} ${sel.length>1?"itens adicionados":"item adicionado"}. R1 em ${fmtLong(r1)}. <button class="lnk" id="mcDesfazer" type="button">Desfazer</button>`;
+  $("mcDesfazer").onclick=()=>{ mcUltimo.forEach(desmarcarUnidade); mcUltimo=[]; salvarEstudo(); renderEsp(); mcFillSubs(); $("mcMsg").textContent="Registro desfeito."; };
 };
+let mcUltimo=[];
 $("mcDias").addEventListener("click",ev=>{
   const b=ev.target.closest("button[data-dia]"); if(!b) return;
   const i=+b.dataset.dia, on=espDias.includes(i);
   if(on && espDias.length===1){ $("mcMsg").textContent=""; b.title="Deixe pelo menos um dia de estudo."; return; }
   espDias = on? espDias.filter(x=>x!==i) : [...espDias,i];
   store.set("r1.espDias",espDias); renderEsp();
+});
+$("mcWeek").addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-des]"); if(!b) return;
+  const T=TEMAS.find(x=>x.tk===b.dataset.des); if(!T) return;
+  T.units.filter(u=>estudo[u.uk]===b.dataset.dia).forEach(u=>desmarcarUnidade(u.uk));
+  salvarEstudo(); renderEsp(); mcFillSubs();
 });
 $("mcPrev").onclick=()=>{ mcOff--; renderEsp(); };
 $("mcNext").onclick=()=>{ mcOff++; renderEsp(); };
