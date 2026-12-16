@@ -1637,14 +1637,17 @@ if(document.documentElement.classList.contains("auth-on")){
     clearTimeout(timer); timer=null;
     chip("salvando");
     try{
-      await F.setDoc(F.doc(db,"usuarios",usuario.uid),{dados:foto(),email:usuario.email||"",atualizado:F.serverTimestamp()});
+      await F.setDoc(F.doc(db,"usuarios",usuario.uid),{dados:foto(),mod:Number(LS.getItem("r1.__mod")||0),email:usuario.email||"",atualizado:F.serverTimestamp()});
       chip("ok");
     }catch(e){ console.error(e); chip("erro"); }
   }
   const agendar = ()=>{ if(!usuario) return; clearTimeout(timer); timer=setTimeout(salvar,1500); chip("salvando"); };
-  Storage.prototype.setItem=function(k,v){ setOrig.call(this,k,v); if(this===LS && ehDado(k)) agendar(); };
-  Storage.prototype.removeItem=function(k){ remOrig.call(this,k); if(this===LS && ehDado(k)) agendar(); };
+  // r1.__mod marca quando este aparelho mudou algo (com a conta aberta), para a nuvem nunca sobrescrever uma mudança mais nova
+  const marcarMod = ()=>{ if(usuario) setOrig.call(LS,"r1.__mod",String(Date.now())); };
+  Storage.prototype.setItem=function(k,v){ const ant=this===LS?LS.getItem(k):null; setOrig.call(this,k,v); if(this===LS && ehDado(k) && ant!==String(v)){ marcarMod(); agendar(); } };
+  Storage.prototype.removeItem=function(k){ const tinha=this===LS && LS.getItem(k)!==null; remOrig.call(this,k); if(tinha && ehDado(k)){ marcarMod(); agendar(); } };
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden" && timer) salvar(); });
+  window.addEventListener("pagehide",()=>{ if(timer) salvar(); });
 
   async function sair(){
     if(timer) await salvar();
@@ -1711,9 +1714,11 @@ if(document.documentElement.classList.contains("auth-on")){
       try{
         const snap = await F.getDoc(F.doc(db,"usuarios",u.uid));
         if(snap.exists()){
-          const dados = snap.data().dados || {};
-          if(dono!==u.uid || canon(dados)!==canon(foto())){
-            aplicar(dados); setOrig.call(LS,"r1.__uid",u.uid); remOrig.call(LS,"r1.__sem");
+          const nd = snap.data(), dados = nd.dados || {}, modN = Number(nd.mod||0), modL = Number(LS.getItem("r1.__mod")||0);
+          if(dono===u.uid && modL>modN){
+            await salvar(); // este aparelho tem mudanças mais novas que não chegaram à nuvem: envia em vez de sobrescrever
+          } else if(dono!==u.uid || canon(dados)!==canon(foto())){
+            aplicar(dados); setOrig.call(LS,"r1.__uid",u.uid); setOrig.call(LS,"r1.__mod",String(modN)); remOrig.call(LS,"r1.__sem");
             if(sessionStorage.getItem("r1sync")!==u.uid){ sessionStorage.setItem("r1sync",u.uid); location.reload(); return; }
           }
         } else {
