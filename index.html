@@ -1,4 +1,58 @@
-<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<script>if(/github\.io$/.test(location.hostname))document.documentElement.classList.add("auth-on")</script>
+<style>
+#gate{display:none}
+html.auth-on:not(.auth-ok) .wrap{display:none}
+html.auth-on:not(.auth-ok) #gate{display:flex}
+#gate{min-height:100vh;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px));background:#EEF1F6;color:#141B2D;font:16px/1.5 "Source Sans 3","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){#gate{background:#0E1320;color:#E7EBF4}}
+.g-card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px}
+.g-logo{margin:0;font:800 40px/1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.g-logo span{color:#2344D1}
+@media (prefers-color-scheme:dark){.g-logo span{color:#8EA5FF}}
+.g-sub{margin:0;color:#5A6478}
+@media (prefers-color-scheme:dark){.g-sub{color:#9AA5BB}}
+.g-btn{width:100%;min-height:46px;border-radius:10px;font:700 16px "Source Sans 3",system-ui,sans-serif;cursor:pointer}
+.g-google{background:#fff;color:#141B2D;border:1px solid #DCE1EA;display:flex;align-items:center;justify-content:center;gap:10px}
+.g-main{background:#2344D1;color:#fff;border:0}
+.g-or{display:flex;align-items:center;gap:10px;color:#5A6478;font-size:13px}
+.g-or::before,.g-or::after{content:"";flex:1;height:1px;background:#DCE1EA}
+#gForm{display:flex;flex-direction:column;gap:10px}
+#gForm label{display:flex;flex-direction:column;gap:4px;font:600 13px "Source Sans 3",system-ui,sans-serif;color:#5A6478}
+#gForm input{font:16px "Source Sans 3",system-ui,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid #DCE1EA;background:#fff;color:#141B2D}
+@media (prefers-color-scheme:dark){#gForm input{background:#161D2E;border-color:#2A3449;color:#E7EBF4}.g-google{border-color:#2A3449}}
+.g-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.g-lnk{background:none;border:0;padding:4px 0;color:#2344D1;font:600 14px "Source Sans 3",system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+@media (prefers-color-scheme:dark){.g-lnk{color:#8EA5FF}}
+.g-msg{margin:0;min-height:1.4em;font-size:14px;color:#C9281C}
+.g-msg.ok{color:#0B8F63}
+.g-priv{margin:0;font-size:12px;color:#5A6478}
+.g-sem{align-self:center;color:#5A6478}
+.acct{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.acct b{color:var(--ink);font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct .st-nuvem{font:500 12px var(--f-mono)}
+.acct .st-nuvem.err{color:var(--alta)}
+.acct button{font:600 12px var(--f-body);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+</style>
+</head><body>
+<div id="gate" role="dialog" aria-labelledby="gTit">
+  <div class="g-card">
+    <h1 class="g-logo" id="gTit">Rumo ao <span>R1</span></h1>
+    <p class="g-sub" id="gSub">Entre para salvar seu cronograma e continuar de qualquer aparelho.</p>
+    <button class="g-btn g-google" id="gGoogle" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
+    <div class="g-or">ou com e-mail</div>
+    <form id="gForm" novalidate>
+      <label for="gEmail">E-mail<input type="email" id="gEmail" autocomplete="email" required></label>
+      <label for="gSenha">Senha<input type="password" id="gSenha" autocomplete="current-password" minlength="6" required></label>
+      <button class="g-btn g-main" id="gEntrar" type="submit">Entrar</button>
+    </form>
+    <div class="g-links"><button class="g-lnk" id="gModo" type="button">Criar conta</button><button class="g-lnk" id="gEsqueci" type="button">Esqueci a senha</button></div>
+    <p class="g-msg" id="gMsg" role="status"></p>
+    <p class="g-priv">Guardamos só seu e-mail e seu progresso de estudo, para salvar seu cronograma. Nada é compartilhado.</p>
+    <button class="g-lnk g-sem" id="gSem" type="button">Usar sem conta (o progresso fica só neste aparelho)</button>
+  </div>
+</div>
+
 <title>Rumo à R1</title>
 <meta name="claude:search" content="App de estudos para provas de residência médica. Gera um cronograma por banca com revisões espaçadas e traz a lista completa de 20 especialidades, temas e subtemas em que cada subtema estudado é marcado, gerando revisões e gráficos de progresso. Lembra um planner de estudos com checklist.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1494,6 +1548,158 @@ subtab(["temas","crono","rev","prog"].includes(store.get("r1.espSub","temas"))? 
 modulo(store.get("r1.mod","cron")==="esp" ? "esp" : "cron");
 
 initForm(); aba("cal"); atualizar();
+</script>
+<script type="module">
+// ---------- Login e sincronização (só na versão publicada no GitHub) ----------
+if(document.documentElement.classList.contains("auth-on")){
+  const cfg = {
+    apiKey: "AIzaSyADcSir_hhXb9EPXzfZ7-tOVdXmiLci8AI",
+    authDomain: "rumo-ao-r1.firebaseapp.com",
+    projectId: "rumo-ao-r1",
+    storageBucket: "rumo-ao-r1.firebasestorage.app",
+    messagingSenderId: "767347878123",
+    appId: "1:767347878123:web:20988f554e506922f8b6ae"
+  };
+  const V = "10.14.1", B = `https://www.gstatic.com/firebasejs/${V}/`;
+  const $ = id=>document.getElementById(id);
+  const html = document.documentElement;
+  const LS = window.localStorage;
+  const setOrig = Storage.prototype.setItem, remOrig = Storage.prototype.removeItem;
+  const ehDado = k=> k && k.startsWith("r1.") && !k.startsWith("r1.__");
+  const foto = ()=>{ const o={}; for(let i=0;i<LS.length;i++){ const k=LS.key(i); if(ehDado(k)) o[k]=LS.getItem(k); } return o; };
+  const canon = o=> JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
+  const aplicar = o=>{ const ks=[]; for(let i=0;i<LS.length;i++){ const k=LS.key(i); if(ehDado(k)) ks.push(k); } ks.forEach(k=>remOrig.call(LS,k)); Object.entries(o||{}).forEach(([k,v])=> ehDado(k) && setOrig.call(LS,k,String(v))); };
+  const msg = (t,ok)=>{ const m=$("gMsg"); m.textContent=t||""; m.classList.toggle("ok",!!ok); };
+  const ERROS = {
+    "auth/operation-not-allowed":"Esse tipo de login ainda não foi ativado no Firebase (Authentication > Método de login).",
+    "auth/unauthorized-domain":"Este endereço ainda não está autorizado no Firebase (Authentication > Configurações > Domínios autorizados).",
+    "auth/invalid-credential":"E-mail ou senha incorretos.",
+    "auth/wrong-password":"E-mail ou senha incorretos.",
+    "auth/user-not-found":"Não existe conta com esse e-mail. Toque em Criar conta.",
+    "auth/email-already-in-use":"Já existe uma conta com esse e-mail. Use Entrar.",
+    "auth/weak-password":"A senha precisa ter pelo menos 6 caracteres.",
+    "auth/invalid-email":"Esse e-mail não parece válido.",
+    "auth/missing-password":"Digite a senha.",
+    "auth/too-many-requests":"Muitas tentativas. Espere alguns minutos e tente de novo.",
+    "auth/network-request-failed":"Sem conexão com a internet. Confira e tente de novo.",
+    "permission-denied":"Login feito, mas o banco de dados recusou salvar. Confira as Regras do Firestore."
+  };
+  const erro = e=> ERROS[e && e.code] || ("Não foi possível concluir: " + ((e && (e.code||e.message)) || "erro desconhecido") + ".");
+
+  let A, auth, db, F, usuario=null, timer=null, criando=false;
+  function chip(estado){
+    const h=document.querySelector(".wrap > header"); if(!h) return;
+    let c=document.getElementById("acct"); if(!c){ c=document.createElement("div"); c.id="acct"; c.className="acct"; h.appendChild(c); }
+    if(usuario){
+      c.innerHTML=`<b title="${usuario.email||""}">${usuario.email||"Conta"}</b><span class="st-nuvem ${estado==="erro"?"err":""}">${estado==="salvando"?"salvando…":estado==="erro"?"não salvou na nuvem":"salvo na nuvem"}</span><button type="button" id="acctSair">Sair</button>`;
+      $("acctSair").onclick=sair;
+    } else {
+      c.innerHTML=`<span>Sem conta: o progresso fica só neste aparelho</span><button type="button" id="acctEntrar">Entrar</button>`;
+      $("acctEntrar").onclick=()=>{ remOrig.call(LS,"r1.__sem"); html.classList.remove("auth-ok"); };
+    }
+  }
+  async function salvar(){
+    if(!usuario) return;
+    clearTimeout(timer); timer=null;
+    chip("salvando");
+    try{
+      await F.setDoc(F.doc(db,"usuarios",usuario.uid),{dados:foto(),email:usuario.email||"",atualizado:F.serverTimestamp()});
+      chip("ok");
+    }catch(e){ console.error(e); chip("erro"); }
+  }
+  const agendar = ()=>{ if(!usuario) return; clearTimeout(timer); timer=setTimeout(salvar,1500); chip("salvando"); };
+  Storage.prototype.setItem=function(k,v){ setOrig.call(this,k,v); if(this===LS && ehDado(k)) agendar(); };
+  Storage.prototype.removeItem=function(k){ remOrig.call(this,k); if(this===LS && ehDado(k)) agendar(); };
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden" && timer) salvar(); });
+
+  async function sair(){
+    if(timer) await salvar();
+    await A.signOut(auth);
+    aplicar({}); remOrig.call(LS,"r1.__uid"); remOrig.call(LS,"r1.__sem");
+    location.reload();
+  }
+
+  (async()=>{
+    try{
+      const [app, a, f] = await Promise.all([import(B+"firebase-app.js"), import(B+"firebase-auth.js"), import(B+"firebase-firestore.js")]);
+      A=a; F=f;
+      const fb = app.initializeApp(cfg);
+      auth = a.getAuth(fb); db = f.getFirestore(fb);
+      auth.languageCode = "pt";
+      a.getRedirectResult(auth).catch(e=>msg(erro(e)));
+    }catch(e){
+      console.error(e);
+      html.classList.add("auth-ok");
+      const h=document.querySelector(".wrap > header"); if(h){ const c=document.createElement("div"); c.className="acct"; c.textContent="Login indisponível agora: o progresso fica só neste aparelho."; h.appendChild(c); }
+      return;
+    }
+
+    $("gGoogle").onclick=async()=>{
+      msg("");
+      const p=new A.GoogleAuthProvider();
+      try{ await A.signInWithPopup(auth,p); }
+      catch(e){
+        if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){ try{ await A.signInWithRedirect(auth,p); }catch(e2){ msg(erro(e2)); } }
+        else if(e.code!=="auth/popup-closed-by-user" && e.code!=="auth/cancelled-popup-request") msg(erro(e));
+      }
+    };
+    $("gModo").onclick=()=>{
+      criando=!criando;
+      $("gEntrar").textContent = criando? "Criar conta" : "Entrar";
+      $("gModo").textContent = criando? "Já tenho conta" : "Criar conta";
+      $("gSenha").autocomplete = criando? "new-password" : "current-password";
+      $("gSub").textContent = criando? "Crie sua conta com e-mail e uma senha de pelo menos 6 caracteres." : "Entre para salvar seu cronograma e continuar de qualquer aparelho.";
+      msg("");
+    };
+    $("gForm").addEventListener("submit",async ev=>{
+      ev.preventDefault(); msg("");
+      const em=$("gEmail").value.trim(), se=$("gSenha").value;
+      try{ criando? await A.createUserWithEmailAndPassword(auth,em,se) : await A.signInWithEmailAndPassword(auth,em,se); }
+      catch(e){ msg(erro(e)); }
+    });
+    $("gEsqueci").onclick=async()=>{
+      const em=$("gEmail").value.trim();
+      if(!em){ msg("Digite seu e-mail no campo acima e toque de novo em Esqueci a senha."); return; }
+      try{ await A.sendPasswordResetEmail(auth,em); msg("Enviamos um link para redefinir a senha. Confira também a caixa de spam.",true); }
+      catch(e){ msg(erro(e)); }
+    };
+    $("gSem").onclick=()=>{ setOrig.call(LS,"r1.__sem","1"); usuario=null; html.classList.add("auth-ok"); chip(); };
+
+    A.onAuthStateChanged(auth, async u=>{
+      usuario=u||null;
+      if(!u){
+        if(LS.getItem("r1.__sem")==="1"){ html.classList.add("auth-ok"); chip(); }
+        else html.classList.remove("auth-ok");
+        return;
+      }
+      msg("Carregando seu progresso…",true);
+      const dono = LS.getItem("r1.__uid");
+      try{
+        const snap = await F.getDoc(F.doc(db,"usuarios",u.uid));
+        if(snap.exists()){
+          const dados = snap.data().dados || {};
+          if(dono!==u.uid || canon(dados)!==canon(foto())){
+            aplicar(dados); setOrig.call(LS,"r1.__uid",u.uid); remOrig.call(LS,"r1.__sem");
+            if(sessionStorage.getItem("r1sync")!==u.uid){ sessionStorage.setItem("r1sync",u.uid); location.reload(); return; }
+          }
+        } else {
+          if(dono && dono!==u.uid){ aplicar({}); setOrig.call(LS,"r1.__uid",u.uid); await salvar(); location.reload(); return; }
+          setOrig.call(LS,"r1.__uid",u.uid); remOrig.call(LS,"r1.__sem");
+          await salvar(); // primeira entrada: leva o progresso deste aparelho para a conta
+        }
+        msg(""); html.classList.add("auth-ok"); chip("ok");
+      }catch(e){
+        console.error(e);
+        msg(""); html.classList.add("auth-ok"); chip("erro");
+        alertaTopo(erro(e));
+      }
+    });
+    function alertaTopo(t){
+      const h=document.querySelector(".wrap > header"); if(!h) return;
+      const d=document.createElement("div"); d.className="notice"; d.style.flexBasis="100%"; d.textContent=t; h.appendChild(d);
+    }
+  })();
+}
 </script>
 
 </body></html>
