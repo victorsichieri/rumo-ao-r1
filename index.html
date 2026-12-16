@@ -954,7 +954,7 @@ function ordenar(bancas){
 function simular(days, studyIdx, finalStart, ordem, fator, revs, cap){
   days.forEach(d=>{ d.items=[]; d.used=0; });
   const fila=[]; // revisões pendentes {due, topic, n, min}
-  let ti=0, resto=ordem.length? ordem[0].h*60*fator : 0, parte=1, revCount=0, qTotal=0, partes=[];
+  let ti=0, resto=ordem.length? ordem[0].h*60*fator : 0, parte=1, revCount=0, qTotal=0;
   const N = days.length, concluidos=[];
   for(let k=0;k<studyIdx.length;k++){
     const ci = studyIdx[k], d = days[ci], isFinal = k>=finalStart;
@@ -966,10 +966,11 @@ function simular(days, studyIdx, finalStart, ordem, fator, revs, cap){
       const r=fila[j];
       if(r.due>ci) break;
       if(usadoRev + r.min > limiteRev && usadoRev>0) break;
-      const id = r.ref? `x${r.topic.id}-${r.n}-${ci}` : `r${r.topic.id}-${r.n}`;
-      d.items.push({id, tipo:"rev", topic:r.topic, n:r.n, q:r.q, ref:!!r.ref, min:r.min, atraso:ci-r.due});
+      const pp = r.parte ? `p${r.parte}` : "";
+      const id = r.ref? `x${r.topic.id}${pp}-${r.n}-${ci}` : `r${r.topic.id}${pp}-${r.n}`;
+      d.items.push({id, tipo:"rev", topic:r.topic, n:r.n, q:r.q, ref:!!r.ref, min:r.min, atraso:ci-r.due, parte:r.parte||0});
       usadoRev+=r.min; revCount++; qTotal+=r.q; fila.splice(j,1);
-      if(avaliar(d.k+"|"+id, r.q)==="no") fila.push({due:ci+2, topic:r.topic, n:r.n, q:r.q, min:r.min, ref:true});
+      if(avaliar(d.k+"|"+id, r.q)==="no") fila.push({due:ci+2, topic:r.topic, n:r.n, q:r.q, min:r.min, ref:true, parte:r.parte});
     }
     d.used = usadoRev;
     // 2. temas novos
@@ -977,18 +978,17 @@ function simular(days, studyIdx, finalStart, ordem, fator, revs, cap){
       while(ti<ordem.length && cap-d.used>=30){
         const t=ordem[ti], m=Math.min(resto, cap-d.used);
         const fim = m>=resto-0.5;
-        d.items.push({id:`n${t.id}-${parte}`, tipo:"novo", topic:t, min:m, parte: (!fim||parte>1) ? parte : 0});
-        partes.push(d.k+"|"+`n${t.id}-${parte}`);
+        const pt = (!fim||parte>1) ? parte : 0;
+        d.items.push({id:`n${t.id}-${parte}`, tipo:"novo", topic:t, min:m, parte: pt});
+        // revisões só entram depois que o aluno marca como estudado; tema dividido revisa cada parte separadamente
+        if(done[d.k+"|"+`n${t.id}-${parte}`]){
+          const fr = Math.min(1, m/(t.h*60*fator));
+          const q = pt ? Math.max(5, Math.round(metaQ(t)*fr)) : metaQ(t);
+          revs.forEach(iv=>{ const due=ci+iv; if(due<N) fila.push({due, topic:t, n:iv, q, min:minRev(q), parte:pt}); });
+        }
         d.used+=m; resto-=m;
         if(fim){
           concluidos.push(t);
-          // revisões só entram depois que o aluno marca o tema (todas as partes) como estudado
-          const estudado = partes.every(pk=>done[pk]); partes=[];
-          if(estudado) revs.forEach((iv,n)=>{
-            const due=ci+iv;
-            const q=metaQ(t);
-            if(due<N) fila.push({due, topic:t, n:iv, q, min:minRev(q)});
-          });
           ti++; parte=1; resto = ti<ordem.length? ordem[ti].h*60*fator : 0;
         } else parte++;
       }
@@ -1125,7 +1125,7 @@ function itemHTML(d,it){
       <span class="meta"><span class="tag" style="color:var(${a.cor})">${it.topic.area}</span><span class="imp ${c}">${l}</span>${cfg.bancas.includes("SCMBH")&&it.topic.sc.q>=6?`<span class="sc-tag">TOP SCMBH</span>`:""}</span>${scLinha(it.topic)}`;
   } else if(it.tipo==="rev"){
     const r=res[k]||{}, st=avaliar(k,it.q), kid=k.replace(/\W/g,"");
-    corpo=`${it.topic.nome}<span class="meta">${it.ref?`<span class="rtag x">Reforço R${it.n}</span>`:`<span class="rtag">R${it.n}</span>`}${it.atraso>0?`<span style="font-size:12px">atrasada ${it.atraso}d</span>`:""}</span>
+    corpo=`${it.topic.nome}${it.parte?` <span style="color:var(--muted)">· parte ${it.parte}</span>`:""}<span class="meta">${it.ref?`<span class="rtag x">Reforço R${it.n}</span>`:`<span class="rtag">R${it.n}</span>`}${it.atraso>0?`<span style="font-size:12px">atrasada ${it.atraso}d</span>`:""}</span>
       <span class="qrow"><span class="qmeta">Meta: ${it.q} questões · ≥${cfg.minAcc}%</span>
         <label>feitas <input type="number" min="0" inputmode="numeric" id="f-${kid}" data-r="${k}" data-c="f" value="${r.f??""}"></label>
         <label>acertos <input type="number" min="0" inputmode="numeric" id="a-${kid}" data-r="${k}" data-c="a" value="${r.a??""}"></label>
