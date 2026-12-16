@@ -1620,7 +1620,7 @@ if(document.documentElement.classList.contains("auth-on")){
   };
   const erro = e=> ERROS[e && e.code] || ("Não foi possível concluir: " + ((e && (e.code||e.message)) || "erro desconhecido") + ".");
 
-  let A, auth, db, F, usuario=null, timer=null, criando=false;
+  let A, auth, db, F, usuario=null, timer=null, criando=false, ultimoErro=null;
   function chip(estado){
     const h=document.querySelector(".wrap > header"); if(!h) return;
     let c=document.getElementById("acct"); if(!c){ c=document.createElement("div"); c.id="acct"; c.className="acct"; h.appendChild(c); }
@@ -1638,8 +1638,8 @@ if(document.documentElement.classList.contains("auth-on")){
     chip("salvando");
     try{
       await F.setDoc(F.doc(db,"usuarios",usuario.uid),{dados:foto(),mod:Number(LS.getItem("r1.__mod")||0),email:usuario.email||"",atualizado:F.serverTimestamp()});
-      chip("ok");
-    }catch(e){ console.error(e); chip("erro"); }
+      chip("ok"); return true;
+    }catch(e){ console.error(e); chip("erro"); ultimoErro=e; return false; }
   }
   const agendar = ()=>{ if(!usuario) return; clearTimeout(timer); timer=setTimeout(salvar,1500); chip("salvando"); };
   // r1.__mod marca quando este aparelho mudou algo (com a conta aberta), para a nuvem nunca sobrescrever uma mudança mais nova
@@ -1649,10 +1649,20 @@ if(document.documentElement.classList.contains("auth-on")){
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden" && timer) salvar(); });
   window.addEventListener("pagehide",()=>{ if(timer) salvar(); });
 
+  function alertaTopo(t){
+    const h=document.querySelector(".wrap > header"); if(!h) return;
+    let d=document.getElementById("acctAviso"); if(!d){ d=document.createElement("div"); d.id="acctAviso"; d.className="notice"; d.style.flexBasis="100%"; h.appendChild(d); }
+    d.textContent=t;
+  }
   async function sair(){
-    if(timer) await salvar();
+    // antes de sair, garante que o progresso está na nuvem; se não estiver, não apaga nada deste aparelho
+    const ok = await salvar();
+    if(!ok){
+      alertaTopo("Não consegui salvar seu progresso na nuvem, então você continua conectado para não perder nada. " + erro(ultimoErro) + " Confira a internet e tente sair de novo.");
+      return;
+    }
     await A.signOut(auth);
-    aplicar({}); remOrig.call(LS,"r1.__uid"); remOrig.call(LS,"r1.__sem");
+    aplicar({}); remOrig.call(LS,"r1.__uid"); remOrig.call(LS,"r1.__sem"); remOrig.call(LS,"r1.__mod");
     location.reload();
   }
 
@@ -1733,10 +1743,6 @@ if(document.documentElement.classList.contains("auth-on")){
         alertaTopo(erro(e));
       }
     });
-    function alertaTopo(t){
-      const h=document.querySelector(".wrap > header"); if(!h) return;
-      const d=document.createElement("div"); d.className="notice"; d.style.flexBasis="100%"; d.textContent=t; h.appendChild(d);
-    }
   })();
 }
 </script>
