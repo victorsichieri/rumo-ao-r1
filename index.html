@@ -80,6 +80,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .mod{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:transparent;cursor:pointer}
 .mod:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 .mod[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.mod[aria-selected="true"]:hover{color:var(--on-accent)}
 .mod:disabled{cursor:default;opacity:.6}
 .mod small{font-size:10px;letter-spacing:.04em;text-transform:none;margin-left:4px}
 .esp{display:flex;flex-direction:column;gap:18px}
@@ -305,7 +306,7 @@ select.full{width:100%;font:500 15px var(--f-body);color:var(--ink);background:v
 .rx-head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;font-size:14px;color:var(--muted)}
 .rx-head b{font:800 22px var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums}
 .rx td.n{font:500 13px var(--f-mono);text-align:right}
-.rx td.subs{white-space:normal;min-width:240px;color:var(--muted);font-size:13px}
+.rx td.rsubs{white-space:normal;min-width:240px;color:var(--muted);font-size:13px}
 .rx .mini{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-right:6px}
 .rx tr.cov td{opacity:.5}
 .method ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;max-width:85ch}
@@ -329,6 +330,7 @@ select.full{width:100%;font:500 15px var(--f-body);color:var(--ink);background:v
     <div class="mods" role="tablist" aria-label="Módulos do app">
       <button class="mod" role="tab" id="modBtnCron" aria-selected="true">Cronograma</button>
       <button class="mod" role="tab" id="modBtnEsp" aria-selected="false">Especialidades e Temas</button>
+      <button class="mod" role="tab" id="modBtnRx" aria-selected="false">Raio-X das Bancas</button>
       <button class="mod" disabled>Mapas mentais<small>em breve</small></button>
       <button class="mod" disabled>Questões<small>em breve</small></button>
     </div>
@@ -396,16 +398,7 @@ select.full{width:100%;font:500 15px var(--f-body);color:var(--ink);background:v
       </div>
 
       <section id="viewCal" class="weeks"></section>
-      <section id="viewMx" hidden>
-        <div class="mx-tools" style="margin-bottom:10px">
-          <span><span class="imp a">ALTA</span> cai quase todo ano</span>
-          <span><span class="imp m">MÉDIA</span> recorrente</span>
-          <span><span class="imp b">BAIXA</span> esporádico</span>
-        </div>
-        <div class="mx-wrap"><table id="mx"></table></div>
-      </section>
 
-      <section id="viewRx" class="rx" hidden></section>
 
       <section class="method" aria-label="Critério de revisão">
         <h3>Quando uma revisão conta como bem feita</h3>
@@ -428,6 +421,28 @@ select.full{width:100%;font:500 15px var(--f-body);color:var(--ink);background:v
       </footer>
     </main>
   </div>
+
+  <section class="esp" id="modRx" hidden>
+    <div class="esp-top">
+      <div>
+        <h2>Raio-X das Bancas</h2>
+        <p>O que cada banca mais cobra. Na SCMBH (Santa Casa de Misericórdia de Belo Horizonte), a contagem é real, feita em 400 questões. Nas demais bancas, o grau de importância é uma estimativa a partir de levantamentos públicos de incidência.</p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Seções do Raio-X das Bancas">
+      <button class="tab" role="tab" id="rxTabSc" aria-selected="true">SCMBH</button>
+      <button class="tab" role="tab" id="rxTabAll" aria-selected="false">Importância por banca</button>
+    </div>
+    <section id="viewRx" class="rx"></section>
+    <section id="viewMx" hidden>
+      <div class="mx-tools" style="margin-bottom:10px">
+        <span><span class="imp a">ALTA</span> cai quase todo ano</span>
+        <span><span class="imp m">MÉDIA</span> recorrente</span>
+        <span><span class="imp b">BAIXA</span> esporádico</span>
+      </div>
+      <div class="mx-wrap"><table id="mx"></table></div>
+    </section>
+  </section>
 
   <section class="esp" id="modEsp" hidden>
     <div class="esp-top">
@@ -1068,9 +1083,9 @@ $("revs").onchange=e=>{
 };
 $("minAcc").oninput=e=>{ cfg.minAcc=+e.target.value; $("minAccOut").textContent=cfg.minAcc+"%"; };
 $("minAcc").onchange=()=>atualizar();
-$("tabCal").onclick=()=>aba("cal"); $("tabMx").onclick=()=>aba("mx"); $("tabRx").onclick=()=>aba("rx");
+$("tabCal").onclick=()=>aba("cal");
 function aba(v){
-  [["cal","tabCal","viewCal"],["mx","tabMx","viewMx"],["rx","tabRx","viewRx"]].forEach(([k,tb,vw])=>{ $(tb).setAttribute("aria-selected",v===k); $(vw).hidden=v!==k; });
+  [["cal","tabCal","viewCal"]].forEach(([k,tb,vw])=>{ $(tb).setAttribute("aria-selected",v===k); $(vw).hidden=v!==k; });
   $("month").hidden=v!=="cal";
 }
 $("foco").onchange=e=>{ cfg.foco=e.target.value; atualizar(); };
@@ -1186,7 +1201,7 @@ $("viewCal").addEventListener("change",e=>{
   renderResumo();
 });
 function renderMx(){
-  const head = `<thead><tr><th>Tema</th><th class="c">Plano</th>${BANCAS.map(b=>`<th class="c ${cfg.bancas.includes(b)?"sel":""}">${b}</th>`).join("")}</tr></thead>`;
+  const head = `<thead><tr><th>Tema</th><th class="c">Suas bancas</th>${BANCAS.map(b=>`<th class="c ${cfg.bancas.includes(b)?"sel":""}">${b}</th>`).join("")}</tr></thead>`;
   let body="";
   Object.keys(AREAS).forEach(a=>{
     body+=`<tr class="area"><td colspan="${BANCAS.length+2}" style="color:var(${AREAS[a].cor})">${AREAS[a].nome}</td></tr>`;
@@ -1210,9 +1225,9 @@ function renderRx(){
     <div class="rx-head"><span><b>${SCMBH_N}</b> questões analisadas</span><span><b>${lista.length}</b> temas do app com questões</span><span><b>${lista.filter(t=>t.sc.q>=6).length}</b> temas TOP (6+ questões)</span></div>
     <div class="legend">${Object.keys(AREAS).map(a=>`<span><i class="dot" style="background:var(${AREAS[a].cor})"></i>${AREAS[a].nome} · ${area[a]||0} questões</span>`).join("")}</div>
     <div class="mx-wrap"><table><thead><tr><th>#</th><th>Tema</th><th>Área</th><th style="text-align:right">Questões</th><th>Subtemas mais cobrados</th></tr></thead><tbody>${
-      lista.map((t,i)=>`<tr class="${cfg.bancas.includes("SCMBH")&&!noPlano.has(t.id)?"cov":""}"><td class="n">${i+1}</td><td class="topic"><span class="mini" style="width:${Math.round(t.sc.q/max*48)}px"></span>${t.nome}</td><td><span class="tag" style="color:var(${AREAS[t.area].cor})">${t.area}</span></td><td class="n">${t.sc.q} · ${(t.sc.q/SCMBH_N*100).toFixed(1).replace(".",",")}%</td><td class="subs">${t.sc.subs.map(([n,q])=>`${n} (${q})`).join(" · ")||"—"}</td></tr>`).join("")
+      lista.map((t,i)=>`<tr><td class="n">${i+1}</td><td class="topic"><span class="mini" style="width:${Math.round(t.sc.q/max*48)}px"></span>${t.nome}</td><td><span class="tag" style="color:var(${AREAS[t.area].cor})">${t.area}</span></td><td class="n">${t.sc.q} · ${(t.sc.q/SCMBH_N*100).toFixed(1).replace(".",",")}%</td><td class="rsubs">${t.sc.subs.map(([n,q])=>`${n} (${q})`).join(" · ")||"—"}</td></tr>`).join("")
     }</tbody></table></div>
-    <p class="hint">Contagem agrupada a partir dos rankings de assuntos, temas e subtemas da SCMBH (base de ${SCMBH_N} questões). Linhas apagadas são temas que não couberam no plano atual.</p>`;
+    <p class="hint">Contagem agrupada a partir dos rankings de assuntos, temas e subtemas da SCMBH (base de ${SCMBH_N} questões).</p>`;
 }
 function renderSobra(){
   const el=$("dropped");
@@ -1223,13 +1238,19 @@ function renderSobra(){
 
 // ---------- Módulos ----------
 function modulo(m){
-  $("modBtnCron").setAttribute("aria-selected", m==="cron"); $("modBtnEsp").setAttribute("aria-selected", m==="esp");
-  $("modCron").hidden = m!=="cron"; $("modEsp").hidden = m!=="esp";
+  $("modBtnCron").setAttribute("aria-selected", m==="cron"); $("modBtnEsp").setAttribute("aria-selected", m==="esp"); $("modBtnRx").setAttribute("aria-selected", m==="rx");
+  $("modCron").hidden = m!=="cron"; $("modEsp").hidden = m!=="esp"; $("modRx").hidden = m!=="rx";
   store.set("r1.mod", m);
   if(m==="esp" && !$("espProg").hidden) renderProg();
 }
 $("modBtnCron").onclick=()=>modulo("cron");
 $("modBtnEsp").onclick=()=>modulo("esp");
+$("modBtnRx").onclick=()=>modulo("rx");
+function rxAba(v){
+  $("rxTabSc").setAttribute("aria-selected",v==="sc"); $("rxTabAll").setAttribute("aria-selected",v==="all");
+  $("viewRx").hidden=v!=="sc"; $("viewMx").hidden=v!=="all"; store.set("r1.rxAba",v);
+}
+$("rxTabSc").onclick=()=>rxAba("sc"); $("rxTabAll").onclick=()=>rxAba("all");
 
 const semAcento = s=> s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const escHtml = s=> s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1538,9 +1559,9 @@ window.addEventListener("resize",()=>{ if(!$("espProg").hidden) renderProg(); })
 
 renderEsp();
 subtab(["temas","crono","rev","prog"].includes(store.get("r1.espSub","temas"))? store.get("r1.espSub","temas") : "temas");
-modulo(store.get("r1.mod","cron")==="esp" ? "esp" : "cron");
+modulo(["esp","rx"].includes(store.get("r1.mod","cron")) ? store.get("r1.mod","cron") : "cron");
 
-initForm(); aba("cal"); atualizar();
+initForm(); aba("cal"); atualizar(); rxAba(store.get("r1.rxAba","sc")==="all" ? "all" : "sc");
 </script>
 <script type="module">
 // ---------- Login e sincronização (só na versão publicada no GitHub) ----------
